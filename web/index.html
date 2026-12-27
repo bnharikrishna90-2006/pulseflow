@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none';" />
+  <title>PulseFlow Studio — Secure AI, ML &amp; RL Pipeline Platform</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-crimson"></div>
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-violet"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#studio" id="brandHome">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#pfLogoGrad)" />
+            <path d="M8 18h4l3-7 3.5 10L21 14h3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="pfLogoGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#ff385c" />
+                <stop offset="0.55" stop-color="#a855f7" />
+                <stop offset="1" stop-color="#00c2ff" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">PulseFlow</span>
+          <span class="brand-tag">Studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <button class="nav-pill active" data-target="studio">Studio</button>
+        <button class="nav-pill" data-target="diagrams">Diagrams</button>
+        <button class="nav-pill" data-target="telemetry">Telemetry</button>
+        <button class="nav-pill" data-target="security">Security</button>
+        <button class="nav-pill" data-target="code">Templates</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="mode-badge" id="backendBadge" title="Execution Mode">Local Simulation</span>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+          <span id="themeIcon">Light</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="headerRunBtn" type="button">Run Pipeline</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Spotlight -->
+    <section class="hero" id="studio">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="pulse-dot"></span>
+          <span>Open-Source Streaming-Scale AI / ML / RL Template</span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Streaming Hybrid RecSys</h1>
+        <p class="hero-desc" id="heroDesc">
+          Next-generation, security-hardened workflow platform uniting Machine Learning candidate generation, Generative AI semantic re-ranking, and Reinforcement Learning slate optimization with zero-trust defaults.
+        </p>
+
+        <div class="trust-pills">
+          <span class="trust-pill">Zero eval()</span>
+          <span class="trust-pill">Zero pickle</span>
+          <span class="trust-pill">Tar &amp; %2F Hardened</span>
+          <span class="trust-pill">Strict Bool Specs</span>
+          <span class="trust-pill">CSPRNG Tokens</span>
+          <span class="trust-pill">CSP Locked UI</span>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="heroRunBtn" type="button">Launch Live Run</button>
+          <button class="btn btn-ghost btn-lg" id="heroInspectBtn" type="button">Explore Architecture</button>
+          <button class="btn btn-outline btn-lg" id="heroExportBtn" type="button">Export DAG JSON</button>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Pipeline</span>
+            <span class="kpi-value" id="kpiSteps">6 Steps</span>
+            <span class="kpi-sub" id="kpiCategory">Hybrid</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Security Invariants</span>
+            <span class="kpi-value kpi-emerald" id="kpiSecurity">7 / 7</span>
+            <span class="kpi-sub">Verified Passing</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Run Duration</span>
+            <span class="kpi-value kpi-cyan" id="kpiLatency">-- ms</span>
+            <span class="kpi-sub" id="kpiRunStatus">Ready to run</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">RL / ML Score</span>
+            <span class="kpi-value kpi-violet" id="kpiPrimaryMetric">0.91</span>
+            <span class="kpi-sub" id="kpiPrimaryLabel">Expected Lift</span>
+          </div>
+        </div>
+        <div class="mini-status-bar">
+          <span id="runProgressLabel">Press R or click Launch Live Run to animate execution</span>
+          <div class="progress-track"><div class="progress-fill" id="runProgressFill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Netflix / Prime style Blueprint Carousel -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Featured Blueprints</h2>
+          <p class="section-sub">Select any production-ready ML, AI, RL, or multimodal workflow template.</p>
+        </div>
+        <div class="search-wrap">
+          <input type="search" id="templateSearch" class="search-input" placeholder="Search blueprints ( / )" aria-label="Search blueprints" />
+        </div>
+      </div>
+      <div class="blueprint-row" id="blueprintRow"></div>
+    </section>
+
+    <!-- Innovative Interactive Diagrams -->
+    <section class="section" id="diagrams">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Interactive Architecture Diagrams</h2>
+          <p class="section-sub">Animated DAG execution visualizer and zero-trust defense-in-depth blueprint. Click any node to inspect.</p>
+        </div>
+        <div class="diagram-controls">
+          <div class="segmented" role="tablist" aria-label="Diagram view mode">
+            <button class="seg-btn active" id="viewDagBtn" role="tab" aria-selected="true" type="button">Pipeline DAG</button>
+            <button class="seg-btn" id="viewArchBtn" role="tab" aria-selected="false" type="button">Zero-Trust Architecture</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">-</button>
+            <span class="zoom-readout" id="zoomReadout">100%</span>
+            <button class="icon-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+            <button class="icon-btn" id="zoomResetBtn" type="button" aria-label="Reset zoom">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-shell">
+        <div class="legend-row">
+          <span class="legend-item"><span class="dot dot-data"></span>Data</span>
+          <span class="legend-item"><span class="dot dot-ml"></span>ML</span>
+          <span class="legend-item"><span class="dot dot-ai"></span>AI / GenAI</span>
+          <span class="legend-item"><span class="dot dot-rl"></span>RL</span>
+          <span class="legend-item"><span class="dot dot-security"></span>Security Gate</span>
+          <span class="legend-item"><span class="dot dot-deploy"></span>Deploy</span>
+        </div>
+        <div class="diagram-stage" id="diagramStage"></div>
+        <div class="run-log-strip" id="runLogStrip" aria-live="polite">
+          <span class="log-pill">IDLE</span>
+          <span id="runLogText">Select a node to inspect Python code, metrics, and sandbox policies.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live ML / AI / RL Telemetry Studio -->
+    <section class="section" id="telemetry">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Live ML / AI / RL Telemetry Studio</h2>
+          <p class="section-sub">Tune hyperparameters live to observe reward convergence, loss decay, and RAG grounding curves.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="recomputeChartsBtn" type="button">Recompute Simulation</button>
+      </div>
+
+      <div class="telemetry-layout">
+        <div class="glass-panel controls-panel">
+          <h3 class="panel-title">Hyperparameters</h3>
+
+          <label class="slider-group">
+            <span class="slider-head"><span>RL Exploration (Epsilon)</span><strong id="valEpsilon">0.15</strong></span>
+            <input type="range" id="ctrlEpsilon" min="0.02" max="0.80" step="0.01" value="0.15" />
+          </label>
+
+          <label class="slider-group">
+            <span class="slider-head"><span>Learning Rate (Alpha)</span><strong id="valLr">0.18</strong></span>
+            <input type="range" id="ctrlLr" min="0.05" max="0.60" step="0.01" value="0.18" />
+          </label>
+
+          <label class="slider-group">
+            <span class="slider-head"><span>Training Episodes</span><strong id="valEpisodes">240</strong></span>
+            <input type="range" id="ctrlEpisodes" min="60" max="480" step="20" value="240" />
+          </label>
+
+          <label class="slider-group">
+            <span class="slider-head"><span>RAG Top-K Chunks</span><strong id="valTopK">3</strong></span>
+            <input type="range" id="ctrlTopK" min="1" max="5" step="1" value="3" />
+          </label>
+
+          <div class="last-run-box" id="lastRunBox">
+            <div class="last-run-head">Latest Run Trace</div>
+            <div class="last-run-meta" id="lastRunMeta">No run executed in this session yet.</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="glass-panel chart-card">
+            <div class="chart-head">
+              <h3>RL Reward Curve &amp; Epsilon Decay</h3>
+              <span class="chart-badge badge-violet" id="rlSummaryBadge">Lift +54%</span>
+            </div>
+            <div class="chart-host" id="rlChartHost"></div>
+          </div>
+
+          <div class="glass-panel chart-card">
+            <div class="chart-head">
+              <h3>ML Cross-Entropy Loss Convergence</h3>
+              <span class="chart-badge badge-amber" id="mlSummaryBadge">F1 0.89</span>
+            </div>
+            <div class="chart-host" id="mlChartHost"></div>
+          </div>
+
+          <div class="glass-panel chart-card chart-wide">
+            <div class="chart-head">
+              <h3>AI RAG Grounding, Latency &amp; Safety Scores</h3>
+              <span class="chart-badge badge-cyan" id="aiSummaryBadge">Faithfulness 0.94</span>
+            </div>
+            <div class="chart-host" id="aiChartHost"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Shield Matrix -->
+    <section class="section" id="security">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Security-by-Design Shield Matrix</h2>
+          <p class="section-sub">Engineered to eliminate the exact vulnerability classes identified in legacy ML orchestrators.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" id="runAuditBtn" type="button">Run Self-Audit</button>
+      </div>
+      <div class="glass-panel table-wrap">
+        <table class="shield-table">
+          <thead>
+            <tr>
+              <th>Vulnerability Class</th>
+              <th>CWE</th>
+              <th>Legacy Risk</th>
+              <th>PulseFlow Hardened Control</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="shieldTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Template Code & CLI Explorer -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Template Explorer &amp; Quickstart</h2>
+          <p class="section-sub">Zero external dependencies required to clone, run, audit, and deploy.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="copyCodeBtn" type="button">Copy Snippet</button>
+      </div>
+      <div class="glass-panel code-shell">
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab active" data-codetab="python" type="button">Pipeline Python</button>
+          <button class="code-tab" data-codetab="cli" type="button">CLI Quickstart</button>
+          <button class="code-tab" data-codetab="docker" type="button">Hardened Docker</button>
+          <button class="code-tab" data-codetab="dag" type="button">DAG JSON</button>
+        </div>
+        <pre class="code-pre"><code id="codeViewer"></code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>PulseFlow</strong> — Open-source AI, ML &amp; RL workflow template built with security-by-design.
+      </div>
+      <div class="footer-links">
+        <span>Apache-2.0 License</span>
+        <span>Zero Third-Party Runtime Deps</span>
+        <span>Python 3.9+</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Step / Layer Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="inspectorDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="stage-chip" id="drawerStage">data</span>
+        <h2 class="drawer-title" id="drawerTitle">Step Inspector</h2>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close inspector">X</button>
+    </div>
+    <p class="drawer-desc" id="drawerDesc"></p>
+    <div class="drawer-section">
+      <h3>Security Controls Enforced</h3>
+      <ul class="drawer-list" id="drawerSecurityList"></ul>
+    </div>
+    <div class="drawer-section">
+      <h3>Metrics Snapshot</h3>
+      <div class="drawer-metrics" id="drawerMetrics"></div>
+    </div>
+    <div class="drawer-section">
+      <h3>Implementation Snippet</h3>
+      <pre class="drawer-code"><code id="drawerCode"></code></pre>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data.js"></script>
+  <script src="./diagrams.js"></script>
+  <script src="./telemetry.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

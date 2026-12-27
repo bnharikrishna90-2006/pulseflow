@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulseflow"
+version = "1.0.0"
+description = "Open-source, security-hardened AI, ML & RL workflow orchestration template with interactive Studio UI"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+authors = [{name = "B N HARIKRISHNA"}]
+keywords = ["mlops", "ai", "machine-learning", "reinforcement-learning", "dag", "security", "orchestration"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+ml = ["numpy>=1.24", "scikit-learn>=1.3"]
+ai = ["openai>=1.0"]
+rl = ["gymnasium>=0.29"]
+
+[project.scripts]
+pulseflow = "pulseflow.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pulseflow*", "templates*"]

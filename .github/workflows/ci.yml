@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit, engine, template & security tests
+        run: python -m unittest discover -s tests -v
+      - name: Run built-in 7-point security self-audit
+        run: python -m pulseflow audit
+      - name: Smoke-run flagship Hybrid RecSys template
+        run: python -m pulseflow run streaming_recsys_hybrid
