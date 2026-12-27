@@ -2,8 +2,18 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none';" />
+  <meta name="theme-color" content="#08080c" id="themeColorMeta" />
+  <meta name="description" content="Open-source, security-hardened AI, Machine Learning &amp; Reinforcement Learning workflow studio — installable offline PWA." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PulseFlow" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>PulseFlow Studio — Secure AI, ML &amp; RL Pipeline Platform</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -46,6 +56,8 @@
 
       <div class="topbar-actions">
         <span class="mode-badge" id="backendBadge" title="Execution Mode">Local Simulation</span>
+        <span class="offline-badge" id="offlineBadge" title="Offline Cache Status" hidden>Offline Ready</span>
+        <button class="btn btn-outline btn-sm install-btn" id="installAppBtn" type="button">Install App</button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
           <span id="themeIcon">Light</span>
         </button>
@@ -200,8 +212,12 @@
           </label>
 
           <div class="last-run-box" id="lastRunBox">
-            <div class="last-run-head">Latest Run Trace</div>
+            <div class="last-run-head">
+              <span>Latest Run Trace</span>
+              <button class="link-btn" id="clearHistoryBtn" type="button">Clear</button>
+            </div>
             <div class="last-run-meta" id="lastRunMeta">No run executed in this session yet.</div>
+            <ul class="history-list" id="runHistoryList" aria-label="Saved local run history"></ul>
           </div>
         </div>
 
@@ -316,6 +332,39 @@
       <pre class="drawer-code"><code id="drawerCode"></code></pre>
     </div>
   </aside>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <button class="mobile-nav-btn active" data-target="studio" type="button">Studio</button>
+    <button class="mobile-nav-btn" data-target="diagrams" type="button">Diagrams</button>
+    <button class="mobile-nav-btn" data-target="telemetry" type="button">Metrics</button>
+    <button class="mobile-nav-btn" data-target="security" type="button">Security</button>
+    <button class="mobile-nav-btn" data-target="code" type="button">Code</button>
+  </nav>
+
+  <!-- Install App Guide Modal (fallback for iOS / browsers without native prompt) -->
+  <div class="modal-backdrop" id="installModalBackdrop" hidden></div>
+  <div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="stage-chip">Progressive Web App</span>
+        <h2 class="drawer-title" id="installModalTitle">Install PulseFlow App</h2>
+      </div>
+      <button class="icon-btn" id="closeInstallModalBtn" type="button" aria-label="Close install guide">X</button>
+    </div>
+    <p class="drawer-desc">Install PulseFlow on your home screen or desktop to launch fullscreen and work offline on Android, iOS, macOS, Windows, and Linux.</p>
+    <ul class="drawer-list">
+      <li><strong>Android / Chrome / Edge:</strong> Click <em>Install</em> when prompted, or open browser menu &rarr; <em>Install app</em> / <em>Add to Home screen</em>.</li>
+      <li><strong>iPhone / iPad (Safari):</strong> Tap the <em>Share</em> icon &rarr; <em>Add to Home Screen</em>.</li>
+      <li><strong>macOS / Windows Desktop:</strong> Click the install icon in the address bar (or Safari: <em>File &rarr; Add to Dock</em>).</li>
+    </ul>
+    <button class="btn btn-primary btn-sm" id="installModalDoneBtn" type="button">Got it</button>
+  </div>
+
+  <div class="update-banner" id="updateBanner" role="status" hidden>
+    <span>A newer version of PulseFlow Studio is ready.</span>
+    <button class="btn btn-primary btn-sm" id="reloadAppBtn" type="button">Update Now</button>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 

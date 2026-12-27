@@ -105,6 +105,18 @@ sequenceDiagram
 
 ---
 
+## Install as App (PWA — Offline on All Devices)
+
+**Live App URL:** https://bnharikrishna90-2006.github.io/pulseflow/
+
+PulseFlow Studio ships as a full **Progressive Web App (PWA)** with manifest, app icons, mobile bottom navigation bar, offline-first service worker, local run history, and zero third-party runtime dependencies:
+
+- **Android (Chrome / Edge):** Open the live link and tap **Install App** (or menu → *Install app*).
+- **iPhone / iPad (Safari):** Open the live link → tap **Share** → **Add to Home Screen**.
+- **macOS / Windows / Linux:** Open the live link in Chrome, Edge, or Safari → click **Install App** (or Safari: *File → Add to Dock*).
+
+---
+
 ## Quickstart (Zero Dependencies!)
 
 Requires **Python 3.9+**. No `pip install` or `npm install` needed to run!

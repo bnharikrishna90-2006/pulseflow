@@ -5,6 +5,9 @@
   const DIAGRAMS = window.PULSEFLOW_DIAGRAMS;
   const TELEMETRY = window.PULSEFLOW_TELEMETRY;
 
+  const HISTORY_KEY = "pulseflow_run_history_v1";
+  const MAX_HISTORY = 20;
+
   const state = {
     selectedFlowId: DATA.BLUEPRINTS[0].flow_id,
     diagramMode: "dag",
@@ -15,7 +18,141 @@
     isRunning: false,
     backendLive: false,
     auditResults: null,
+    deferredInstallPrompt: null,
+    waitingWorker: null,
   };
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_err) {
+      return [];
+    }
+  }
+
+  function saveHistoryEntry(entry) {
+    try {
+      const next = [entry, ...loadHistory()].slice(0, MAX_HISTORY);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      renderRunHistory();
+    } catch (_err) {
+      // Ignore storage quota errors in private browsing
+    }
+  }
+
+  function clearHistory() {
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+    } catch (_err) {
+      // Ignore
+    }
+    renderRunHistory();
+    showToast("Cleared local run history");
+  }
+
+  function renderRunHistory() {
+    const list = $("runHistoryList");
+    list.textContent = "";
+    const entries = loadHistory();
+    entries.slice(0, 6).forEach((e) => {
+      const li = document.createElement("li");
+      li.className = "history-item";
+      const left = document.createElement("strong");
+      left.textContent = String(e.flow_id || "flow");
+      const right = document.createElement("span");
+      right.textContent = `${e.duration_ms} ms • ${e.mode}`;
+      li.append(left, right);
+      list.appendChild(li);
+    });
+  }
+
+  function syncNavActive(targetId) {
+    document.querySelectorAll(".nav-pill, .mobile-nav-btn").forEach((el) => {
+      el.classList.toggle("active", el.dataset.target === targetId);
+    });
+  }
+
+  function isStandaloneMode() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function updateNetworkBadge() {
+    const badge = $("offlineBadge");
+    if (!navigator.onLine) {
+      badge.hidden = false;
+      badge.textContent = "Offline Mode";
+      badge.classList.add("is-offline");
+    } else if (badge.dataset.swReady === "true") {
+      badge.hidden = false;
+      badge.textContent = "Offline Ready";
+      badge.classList.remove("is-offline");
+    }
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker
+      .register("./sw.js", { scope: "./" })
+      .then((reg) => {
+        const badge = $("offlineBadge");
+        badge.dataset.swReady = "true";
+        updateNetworkBadge();
+
+        if (reg.waiting) {
+          state.waitingWorker = reg.waiting;
+          $("updateBanner").hidden = false;
+        }
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              state.waitingWorker = worker;
+              $("updateBanner").hidden = false;
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Ignore SW errors in file:// or restricted contexts
+      });
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  }
+
+  function openInstallModal() {
+    $("installModal").hidden = false;
+    $("installModalBackdrop").hidden = false;
+  }
+
+  function closeInstallModal() {
+    $("installModal").hidden = true;
+    $("installModalBackdrop").hidden = true;
+  }
+
+  async function triggerInstall() {
+    if (state.deferredInstallPrompt) {
+      state.deferredInstallPrompt.prompt();
+      const choice = await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        $("installAppBtn").hidden = true;
+        showToast("PulseFlow installed!");
+      }
+      return;
+    }
+    openInstallModal();
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -349,9 +486,11 @@
 
     if (serverResult) {
       $("lastRunMeta").textContent = `run_id=${serverResult.run_id} | token=${serverResult.run_token_preview} | status=${serverResult.status}`;
+      saveHistoryEntry({ flow_id: bp.flow_id, duration_ms: elapsed, mode: "api" });
       showToast(`Executed ${bp.flow_id} via Python engine`);
     } else {
       $("lastRunMeta").textContent = `sim_${bp.flow_id} | ${total} steps passed | ${elapsed} ms (static mode)`;
+      saveHistoryEntry({ flow_id: bp.flow_id, duration_ms: elapsed, mode: "local" });
       showToast(`Simulated ${bp.title} successfully`);
     }
 
@@ -398,10 +537,9 @@
   }
 
   function wireEvents() {
-    document.querySelectorAll(".nav-pill").forEach((btn) => {
+    document.querySelectorAll(".nav-pill, .mobile-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-pill").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        syncNavActive(btn.dataset.target);
         const target = document.getElementById(btn.dataset.target);
         if (target) target.scrollIntoView({ behavior: "smooth" });
       });
@@ -412,6 +550,43 @@
       const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
       html.setAttribute("data-theme", next);
       $("themeIcon").textContent = next === "dark" ? "Light" : "Dark";
+      $("themeColorMeta").setAttribute("content", next === "dark" ? "#08080c" : "#f4f6fb");
+    });
+
+    if (isStandaloneMode()) {
+      $("installAppBtn").hidden = true;
+    }
+    $("installAppBtn").addEventListener("click", triggerInstall);
+    $("closeInstallModalBtn").addEventListener("click", closeInstallModal);
+    $("installModalDoneBtn").addEventListener("click", closeInstallModal);
+    $("installModalBackdrop").addEventListener("click", closeInstallModal);
+    $("clearHistoryBtn").addEventListener("click", clearHistory);
+
+    $("reloadAppBtn").addEventListener("click", () => {
+      if (state.waitingWorker) {
+        state.waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      } else {
+        window.location.reload();
+      }
+    });
+
+    window.addEventListener("beforeinstallprompt", (ev) => {
+      ev.preventDefault();
+      state.deferredInstallPrompt = ev;
+      $("installAppBtn").hidden = false;
+    });
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      $("installAppBtn").hidden = true;
+      showToast("PulseFlow added to your apps!");
+    });
+    window.addEventListener("online", () => {
+      updateNetworkBadge();
+      showToast("Back online");
+    });
+    window.addEventListener("offline", () => {
+      updateNetworkBadge();
+      showToast("Working offline from cached app shell");
     });
 
     $("headerRunBtn").addEventListener("click", runActivePipeline);
@@ -485,7 +660,10 @@
     $("drawerBackdrop").addEventListener("click", closeInspector);
 
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") closeInspector();
+      if (ev.key === "Escape") {
+        closeInspector();
+        closeInstallModal();
+      }
       if (ev.key === "r" && document.activeElement.tagName !== "INPUT") runActivePipeline();
       if (ev.key === "/" && document.activeElement.tagName !== "INPUT") {
         ev.preventDefault();
@@ -500,8 +678,11 @@
     renderTelemetryCharts();
     renderSecurityTable(null);
     renderCodeViewer();
+    renderRunHistory();
     wireEvents();
     detectBackend();
+    registerServiceWorker();
+    updateNetworkBadge();
   }
 
   init();

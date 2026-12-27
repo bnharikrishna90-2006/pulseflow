@@ -28,6 +28,8 @@ _CSP_HEADER = (
     "style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; "
     "connect-src 'self'; "
+    "worker-src 'self'; "
+    "manifest-src 'self'; "
     "object-src 'none'; "
     "base-uri 'none'; "
     "frame-ancestors 'none'"
@@ -172,10 +174,13 @@ def make_handler(
             if not os.path.isfile(target):
                 self._send_json({"error": "Not found"}, status=404)
                 return
-            mime, _ = mimetypes.guess_type(target)
-            content_type = mime or "application/octet-stream"
-            if content_type.startswith("text/") or content_type == "application/javascript":
-                content_type += "; charset=utf-8"
+            if target.endswith(".webmanifest"):
+                content_type = "application/manifest+json; charset=utf-8"
+            else:
+                mime, _ = mimetypes.guess_type(target)
+                content_type = mime or "application/octet-stream"
+                if content_type.startswith("text/") or content_type == "application/javascript":
+                    content_type += "; charset=utf-8"
             with open(target, "rb") as fh:
                 self._send_bytes(fh.read(), content_type)
 

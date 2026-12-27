@@ -1,0 +1,70 @@
+{
+  "name": "PulseFlow Studio — AI, ML & RL Platform",
+  "short_name": "PulseFlow",
+  "description": "Open-source, security-hardened AI, Machine Learning & Reinforcement Learning workflow studio with interactive DAG & Zero-Trust diagrams.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#08080c",
+  "theme_color": "#08080c",
+  "categories": ["developer tools", "productivity", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Studio & Live Run",
+      "short_name": "Studio",
+      "description": "Open PulseFlow Studio and run a blueprint",
+      "url": "./#studio",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Interactive Diagrams",
+      "short_name": "Diagrams",
+      "description": "Explore animated DAG & Zero-Trust architecture",
+      "url": "./#diagrams",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ML / AI / RL Telemetry",
+      "short_name": "Telemetry",
+      "description": "Tune hyperparameters and inspect live charts",
+      "url": "./#telemetry",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Security Shield Matrix",
+      "short_name": "Security",
+      "description": "Verify the 7 hardened security invariants",
+      "url": "./#security",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

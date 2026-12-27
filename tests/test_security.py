@@ -240,6 +240,29 @@ class TestSecurityInvariants(unittest.TestCase):
             )
             self.assertEqual(bad_post["status"], 403)
 
+            manifest = _invoke(handler_cls, "GET", "/manifest.webmanifest")
+            self.assertEqual(manifest["status"], 200)
+            self.assertIn("application/manifest+json", manifest["headers"].get("Content-Type", ""))
+            self.assertIn("worker-src 'self'", manifest["headers"].get("Content-Security-Policy", ""))
+            manifest_json = json.loads(manifest["body"].decode("utf-8"))
+            self.assertEqual(manifest_json["display"], "standalone")
+            self.assertGreaterEqual(len(manifest_json["icons"]), 3)
+
+            sw = _invoke(handler_cls, "GET", "/sw.js")
+            self.assertEqual(sw["status"], 200)
+            self.assertIn("manifest-src 'self'", sw["headers"].get("Content-Security-Policy", ""))
+
+            for icon_path in (
+                "/icons/icon.svg",
+                "/icons/icon-192.png",
+                "/icons/icon-512.png",
+                "/icons/icon-maskable-512.png",
+                "/icons/apple-touch-icon.png",
+            ):
+                icon_resp = _invoke(handler_cls, "GET", icon_path)
+                self.assertEqual(icon_resp["status"], 200)
+                self.assertGreater(len(icon_resp["body"]), 100)
+
     def test_builtin_security_audit_passes(self) -> None:
         report = run_security_audit()
         self.assertEqual(report["overall"], "passed")
